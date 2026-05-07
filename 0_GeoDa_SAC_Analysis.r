@@ -18,13 +18,15 @@ load('Supporting_Information_Data_1.RData')
 load('Supporting_Information_Data_2.RData')
 
 ## Base functions
-source('1_Base_MLSAC.r')
+source('1_2_Base_MLSAC_mlr3.R')
 
 ## Data preprocessing
 source('2_MLSAC_Preprocessing.R')
 
 ## List of algorithms to be compared
-calg1 <- c('regr.lm', 'regr.nnet', 'regr.svm', 'regr.randomForest')
+calg1 <- c('regr.lm', 'regr.nnet', 'regr.svm', 'regr.ranger')
+
+future::plan(future::multisession, workers = 16L)
 
 ### Run MLMI ####
 ## 1. AirBnB
@@ -701,7 +703,7 @@ rsq.result <- rsq.res %>%
   ungroup %>% 
   mutate(Ngroup = cut(N, c(0, 100, 1000, max(N))),
          NXgroup = cut(NX, c(0, 5, 10, 13)),
-         Model = plyr::mapvalues(Model, c('lm', 'nnet', 'randomForest', 'SpFilter', 'svm'),
+         Model = plyr::mapvalues(Model, c('lm', 'nnet', 'ranger', 'SpFilter', 'svm'),
                                  c('OLS', 'ANN', 'RF', 'SF', 'SVM')),
          Model = factor(Model, levels = c('ANN', 'RF', 'SVM', 'SF', 'OLS')),
          Field = plyr::mapvalues(Dataset, viewtable$from, viewtable$to))
@@ -930,7 +932,7 @@ rsq.cvresult <- rsq.cvres %>%
   ungroup %>% 
   mutate(Ngroup = cut(N, c(0, 100, 1000, max(N))),
          NXgroup = cut(NX, c(0, 5, 10, 13)),
-         Model = plyr::mapvalues(Model, c('lm', 'nnet', 'randomForest', 'SpFilter', 'svm'),
+         Model = plyr::mapvalues(Model, c('lm', 'nnet', 'ranger', 'SpFilter', 'svm'),
                                  c('OLS', 'ANN', 'RF', 'SF', 'SVM')),
          Model = factor(Model, levels = c('ANN', 'RF', 'SVM', 'SF', 'OLS')),
          Field = plyr::mapvalues(Dataset, viewtable$from, viewtable$to))
@@ -1158,7 +1160,7 @@ rsq.spcvresult <- rsq.spcvres %>%
   ungroup %>% 
   mutate(Ngroup = cut(N, c(0, 100, 1000, max(N))),
          NXgroup = cut(NX, c(0, 5, 10, 13)),
-         Model = plyr::mapvalues(Model, c('lm', 'nnet', 'randomForest', 'SpFilter', 'svm'),
+         Model = plyr::mapvalues(Model, c('lm', 'nnet', 'ranger', 'SpFilter', 'svm'),
                                  c('OLS', 'ANN', 'RF', 'SF', 'SVM')),
          Model = factor(Model, levels = c('ANN', 'RF', 'SVM', 'SF', 'OLS')),
          Field = plyr::mapvalues(Dataset, viewtable$from, viewtable$to))
