@@ -108,7 +108,7 @@ sf_analysis <- function(treat,
   treat.st <- treat %>% as('Spatial')
   if (std){
     treat.st@data <- treat.st@data %>% 
-      mutate_if(is.numeric, list(~as.vector(scale(.)))) %>% 
+      mutate(across(where(is.numeric), ~ as.vector(scale(.x)))) %>% 
       as.data.frame
   }
   if (mode == 'area'){
@@ -332,7 +332,7 @@ mlr_learn <- function(input_data, algs = list(), yvec, xvec,
     dplyr::select(yvec, xvec) #%>% 
   if (std){
     input_std <- input_std %>% 
-      mutate_if(is.numeric, list(~scale(.) %>% as.vector))
+      mutate(across(where(is.numeric), ~ scale(.x) %>% as.vector))
   } 
     #
   mlr_learn <- algs %>% split(.,.) %>% 
@@ -442,7 +442,7 @@ mlr_learn_tr <- function(input_data, algs = list(), yvec, xvec,
     dplyr::select(yvec, xvec) #%>% 
   if (std){
     input_std <- input_std %>% 
-      mutate_if(is.numeric, list(~scale(.) %>% as.vector))
+      mutate(across(where(is.numeric), ~ scale(.x) %>% as.vector))
   } 
   #
   mlr_learn <- algs %>% split(.,.) %>% 
@@ -573,8 +573,8 @@ extr_modelres <- function(mm, yvec, modellist = calg1, neighbor, mode = 1){
 
 ### POST_HOC MI extraction
 posthoc_mi <- function(mi, sfd, yvec, xvec){
-  sfd <- sfd %>% mutate_at(.vars = vars(-ncol(.)),
-                           .funs = list(~scale(.) %>% as.vector))
+  sfd <- sfd %>% mutate(across(all_of(names(sf::st_drop_geometry(sfd))),
+                               ~ scale(.x) %>% as.vector))
   sfd.nw <- 
     nb2listw(spdep::knearneigh(sfd, 
                                ifelse(floor(0.1*nrow(sfd))<30, 30, floor(0.1*nrow(sfd)))) %>% knn2nb,
